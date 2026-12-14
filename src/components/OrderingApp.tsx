@@ -25,6 +25,7 @@ import {
   type Restaurant,
 } from "../lib/catalog";
 import { dayNames, formatTime, openingStatus, zones, deliveryFeeForRestaurants } from "../../shared/order-rules.js";
+import { optionGroupsFor, selectedOptions, type MenuOptionGroup } from "../../shared/menu-options.js";
 import { CartPanel, RequestForm, ReceiptPage } from "./Checkout";
 import { placeById } from "../../shared/places.js";
 import { Crumbs } from "./Crumbs";
@@ -258,7 +259,10 @@ function Menu({
             )}
             <h1>{heading ?? restaurant.name}</h1>
             <p>
-              {restaurant.cuisine} · {restaurant.address}
+              {restaurant.cuisine} · {restaurant.mapUrl ? (
+                <a href={restaurant.mapUrl} target="_blank" rel="noreferrer"
+                  aria-label={`Vis ${restaurant.address} i Google Maps`}>{restaurant.address}</a>
+              ) : restaurant.address}
             </p>
             <Status restaurant={restaurant} now={now} />
           </div>
@@ -608,7 +612,8 @@ export function OrderingApp({
   }
   function add(item: MenuItem, variantId: string) {
     if (submitting) return;
-    if (item.options.length && restaurant)
+    const variant = item.variants.find((v) => v.id === variantId);
+    if (restaurant && variant && optionGroupsFor(restaurant, item, variant).length)
       setOptionSelection({ restaurantId: restaurant.id, item, variantId, ids: [] });
     else addLine(item, variantId);
   }
@@ -692,12 +697,17 @@ export function OrderingApp({
   const selectedVariant = optionSelection?.item.variants.find(
     (v) => v.id === optionSelection.variantId,
   );
-  const optionTotal =
-    (selectedVariant?.price ?? 0) +
-    (optionSelection?.ids.reduce(
-      (sum, id) => sum + (optionSelection.item.options.find((o) => o.id === id)?.price ?? 0),
-      0,
-    ) ?? 0);
+  const groups = optionSelection && selectedVariant && restaurant
+    ? optionGroupsFor(restaurant, optionSelection.item, selectedVariant) : [];
+  const selectedIds = optionSelection?.ids ?? [];
+  const optionTotal = (selectedVariant?.price ?? 0) + groups.flatMap((g) => g.options)
+    .reduce((sum, o) => sum + (selectedIds.includes(o.id) ? o.price : 0), 0);
+  function updateChoice(group: MenuOptionGroup, next: string[]) {
+    setOptionSelection((current) => current && {
+      ...current,
+      ids: [...current.ids.filter((id) => !group.options.some((o) => o.id === id)), ...next],
+    });
+  }
   return (
     <div className={`ordering-root${home ? " home-view" : ""}`}>
       <div className={home ? "home-surface" : "page-surface"}>
@@ -816,35 +826,49 @@ export function OrderingApp({
           <Dialog.Overlay className="dialog-overlay" />
           <Dialog.Content className="small-dialog options-dialog">
             <Dialog.Title>{optionSelection?.item.name}</Dialog.Title>
-            <Dialog.Description>Velg eventuelle tilvalg.</Dialog.Description>
+            <Dialog.Description>{groups.some((g) => g.min > 0) ? "Velg det som skal følge med bestillingen." : "Velg eventuelle tilvalg."}</Dialog.Description>
             <Dialog.Close className="dialog-close" aria-label="Lukk tilvalg">
               <X size={20} />
             </Dialog.Close>
             <div className="option-list">
-              {optionSelection?.item.options.map((o) => (
-                <label key={o.id}>
-                  <input
-                    type="checkbox"
-                    checked={optionSelection.ids.includes(o.id)}
-                    onChange={(e) =>
-                      setOptionSelection({
-                        ...optionSelection,
-                        ids: e.target.checked
-                          ? [...optionSelection.ids, o.id]
-                          : optionSelection.ids.filter((id) => id !== o.id),
-                      })
-                    }
-                  />
-                  <span>{o.label}</span>
-                  <b>+{formatKr(o.price)}</b>
-                </label>
-              ))}
+              {groups.map((group) => {
+                const chosen = group.options.filter((o) => selectedIds.includes(o.id)).map((o) => o.id);
+                if (group.max === 1 && group.id !== "extras") return (
+                  <label className="single-choice" key={group.id}>
+                    <span>{group.label}{group.min > 0 ? " (påkrevd)" : ""}</span>
+                    <select value={chosen[0] ?? ""} onChange={(e) => updateChoice(group, e.target.value ? [e.target.value] : [])}>
+                      <option value="">{group.min > 0 ? "Velg …" : "Ingen"}</option>
+                      {group.options.map((o) => <option key={o.id} value={o.id}>
+                        {o.label}{o.price ? ` (+${formatKr(o.price)})` : ""}
+                      </option>)}
+                    </select>
+                  </label>
+                );
+                return (
+                  <fieldset key={group.id}>
+                    {group.id !== "extras" && <legend>{group.label}
+                      {group.min > 0 ? ` (velg ${group.min} til ${group.max})` : ""}
+                    </legend>}
+                    {group.options.map((o) => (
+                      <label key={o.id}>
+                        <input type="checkbox" checked={chosen.includes(o.id)}
+                          disabled={!chosen.includes(o.id) && chosen.length >= group.max}
+                          onChange={(e) => updateChoice(group, e.target.checked
+                            ? [...chosen, o.id] : chosen.filter((id) => id !== o.id))} />
+                        <span>{o.label}</span>
+                        <b>{o.price ? `+${formatKr(o.price)}` : "Inkludert"}</b>
+                      </label>
+                    ))}
+                  </fieldset>
+                );
+              })}
             </div>
             <button
               type="button"
               className="primary-button"
+              disabled={!selectedOptions(groups, selectedIds)}
               onClick={() => {
-                if (optionSelection)
+                if (optionSelection && selectedOptions(groups, selectedIds))
                   addLine(optionSelection.item, optionSelection.variantId, optionSelection.ids);
                 setOptionSelection(null);
               }}

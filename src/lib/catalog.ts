@@ -1,7 +1,9 @@
 import data from "../../shared/catalog.json";
 
-export type MenuVariant = { id: string; label: string; price: number };
-export type MenuOption = { id: string; label: string; price: number };
+import { optionGroupsFor, selectedOptions, type MenuOption, type MenuOptionGroup } from "../../shared/menu-options.js";
+
+export type { MenuOption } from "../../shared/menu-options.js";
+export type MenuVariant = { id: string; label: string; price: number; groupIds?: string[] };
 export type MenuItem = {
   id: string;
   number: string | number | null;
@@ -14,6 +16,7 @@ export type MenuItem = {
   isNew: boolean;
   subheading: string;
   options: MenuOption[];
+  groupIds?: string[];
 };
 export type Restaurant = {
   id: string;
@@ -21,6 +24,7 @@ export type Restaurant = {
   shortName: string;
   cuisine: string;
   address: string;
+  mapUrl?: string;
   phone: string;
   image: string;
   logo: string;
@@ -41,6 +45,7 @@ export type Restaurant = {
   note: string;
   sources: { label: string; url: string }[];
   verifiedAt: string;
+  optionGroups?: Record<string, MenuOptionGroup>;
   categories: { id: string; name: string; description: string; items: MenuItem[] }[];
 };
 export const restaurants = data as Restaurant[];
@@ -91,13 +96,13 @@ export function describeLine(restaurant: Restaurant, line: CartLine) {
   const item = itemById(restaurant, line.itemId);
   const variant = item?.variants.find((v) => v.id === line.variantId);
   if (!item || !variant) return null;
-  const options = line.optionIds.map((id) => item.options.find((option) => option.id === id));
-  if (options.some((option) => !option)) return null;
-  const unitPrice = variant.price + options.reduce((sum, option) => sum + (option?.price ?? 0), 0);
+  const options = selectedOptions(optionGroupsFor(restaurant, item, variant), line.optionIds);
+  if (!options) return null;
+  const unitPrice = variant.price + options.reduce((sum, option) => sum + option.price, 0);
   return {
     name: `${item.number ? `${item.number}. ` : ""}${item.name}`,
     variant: variant.label,
-    options: options.map((option) => option!.label),
+    options: options.map((option) => option.label),
     unitPrice,
     lineTotal: unitPrice * line.quantity,
   };

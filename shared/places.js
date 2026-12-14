@@ -156,6 +156,30 @@ export const places = [
       },
     ],
   },
+  {
+    id: "pio-pio",
+    slug: "pio-pio",
+    address: { street: "Hellvikskogsvei 99", postalCode: "1459", locality: "Nesodden", lat: 59.842097, lon: 10.687228 },
+    seoName: "Pio Pio Pizzeria Nesodden",
+    dish: "Italiensk pizza",
+    intro: "Bestill pizza fra Pio Pio Pizzeria på Hellvik. Velg en klassisk Margherita, sett sammen en familiepizza med egen topping eller del en pakke med tre pizzaer. KjørNesodden henter maten i Hellvikskogsvei 99.",
+    website: "https://piopio.no/menus/",
+    faq: [
+      { q: "Kan jeg velge tre ulike pizzaer i en pakke?", a: "Ja. I pakkene med tre pizzaer velger du hver pizza for seg. Du kan også velge den samme flere ganger." },
+    ],
+  },
+  {
+    id: "viva-napoli",
+    slug: "viva-napoli",
+    address: { street: "Gamle Hellvikvei 3A", postalCode: "1459", locality: "Nesodden", lat: 59.834442, lon: 10.686862 },
+    seoName: "Viva Napoli Nesodden",
+    dish: "Pizza, burger og kebab",
+    intro: "Bestill pizza, kebab eller burgere fra Viva Napoli på Berger. Menyen har også innbakt pizza, salater og egne barneretter. KjørNesodden henter bestillingen i Gamle Hellvikvei 3A.",
+    website: "https://vivanapolinesodden.no/",
+    faq: [
+      { q: "Hvordan bestiller jeg glutenfri pizza fra Viva Napoli?", a: "Velg nummer 35 på menyen og skriv ønsket pizzanummer i beskjedfeltet. Den glutenfrie bunnen finnes i medium størrelse." },
+    ],
+  },
 ];
 
 export const placeBySlug = (slug) => places.find((place) => place.slug === slug);

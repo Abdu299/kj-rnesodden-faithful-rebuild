@@ -48,6 +48,12 @@ const AREAS = [
     tekst: "Tonys Sushi og Thai og Flaskebekk Bistro holder til i samme hus i Kapellveien 84, ved Flaskebekk senter. Her får du sushi, thai og kinesisk mat med dim sum.",
   },
   {
+    id: "hellvik-berger",
+    name: "Hellvik og Berger",
+    places: ["pio-pio", "viva-napoli"],
+    tekst: "Pio Pio ligger i Hellvikskogsvei 99 på Hellvik. På Berger finner du Viva Napoli i Gamle Hellvikvei 3A.",
+  },
+  {
     id: "fagerstrand",
     name: "Fagerstrand",
     places: ["fagerstrand"],

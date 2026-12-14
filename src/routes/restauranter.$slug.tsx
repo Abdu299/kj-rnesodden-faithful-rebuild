@@ -69,6 +69,7 @@ function restaurantSchema(page: PlacePage) {
     "@id": `${url}#restaurant`,
     name: restaurant.name,
     servesCuisine: restaurant.cuisine,
+    ...(restaurant.mapUrl ? { hasMap: restaurant.mapUrl } : {}),
     image: placeImage(restaurant),
     url,
     address: {

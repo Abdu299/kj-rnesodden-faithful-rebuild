@@ -1119,6 +1119,10 @@
 .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 25px; }
 .option-list { margin: 20px 0; }
 .option-list label { display: flex; gap: 10px; align-items: center; padding: 12px 0; border-bottom: 1px solid #e6e1d8; cursor: pointer; }
+.option-list fieldset { border: 0; padding: 0; margin: 16px 0; min-width: 0; }
+.option-list legend { font-weight: 700; }
+.option-list .single-choice { display: grid; gap: 4px; }
+.single-choice select { width: 100%; padding: 8px; border: 1px solid #c7c4c0; border-radius: 6px; background: white; color: inherit; }
 .option-list input { width: 17px; height: 17px; accent-color: #c46a2a; }
 .option-list label span { flex: 1; }
 .option-list b { white-space: nowrap; font-size: 12px; }

@@ -3,6 +3,8 @@ import { OrderError, verifyAddress, searchAddresses } from "./address-service.js
 import { openingStatus, deliveryFeeForRestaurants, deliveryFeeForPlace, pickupRestaurantIds, campaignGifts } from "./order-rules.js";
 import { resolveTypedAddress } from "./address-match.js";
 
+import { optionGroupsFor, selectedOptions } from "./menu-options.js";
+
 const inFlight = new Map();
 const recent = new Map();
 const money = (amount) => `${amount.toLocaleString("nb-NO")} kr`;
@@ -58,13 +60,8 @@ export function validateMenuOrder(body, address, now = new Date()) {
     if (!item || !variant)
       throw new OrderError("En vare er endret eller finnes ikke i menyen. Oppdater kurven.", 409);
     const ids = line.optionIds ?? [];
-    if (!Array.isArray(ids) || ids.length > item.options.length || new Set(ids).size !== ids.length)
-      throw new OrderError("Ugyldige tilvalg.");
-    const options = ids.map((id) => {
-      const option = item.options.find((choice) => choice.id === id);
-      if (!option) throw new OrderError("Et tilvalg finnes ikke i menyen.");
-      return option;
-    });
+    const options = selectedOptions(optionGroupsFor(restaurant, item, variant), ids);
+    if (!options) throw new OrderError("Kontroller tilvalgene for " + item.name + ".");
     const key = `${item.id}:${variant.id}:${[...ids].sort().join(",")}`;
     if (keys.has(key))
       throw new OrderError("Samme vare er oppgitt flere ganger. Endre antallet i kurven.");

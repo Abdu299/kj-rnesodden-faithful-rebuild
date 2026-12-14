@@ -900,3 +900,28 @@ test("juletilbud: gratislinjene følger med i bestillingen og endrer ikke prisen
     [[1, "Juletilbud: Stor Cola", 0], [2, "Juletilbud: Rømmedressing", 0]],
   );
 });
+
+test("Pio Pio three-pizza deal requires all three choices and allows the same pizza again", () => {
+  const line = { itemId: "pio-m2", variantId: "0", quantity: 1 };
+  const order = (optionIds) => validateMenuOrder({
+    restaurantId: "pio-pio", items: [{ ...line, optionIds }],
+  }, address, openTime);
+  const choices = ["pizza-1-vesuvio", "pizza-2-vesuvio", "pizza-3-diablo"];
+  assert.throws(() => order(choices.slice(0, 2)), /tilvalg/);
+  assert.throws(() => order([...choices, "pizza-1-diablo"]), /tilvalg/);
+  const receipt = order(choices);
+  assert.deepEqual(receipt.lines[0].options, ["Vesuvio", "Vesuvio", "Diablo"]);
+  assert.equal(receipt.subtotal, 599);
+  assert.equal(receipt.total, 699);
+});
+
+test("Viva Napoli calculates pizza extras for the chosen size", () => {
+  const order = (variantId, optionIds) => validateMenuOrder({
+    restaurantId: "viva-napoli", items: [{ itemId: "pizza-1", quantity: 1, variantId, optionIds }],
+  }, address, openTime);
+  const smallFries = "g3794173-27919759";
+  const largeFries = "g3794174-27919763";
+  assert.equal(order("liten", [smallFries]).subtotal, 200);
+  assert.equal(order("stor", [largeFries]).total, 440);
+  assert.throws(() => order("liten", [largeFries]), /tilvalg/);
+});

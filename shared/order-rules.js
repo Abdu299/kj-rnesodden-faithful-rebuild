@@ -14,6 +14,7 @@ export const zones = [
 export const restaurantPickupAreas = {
   signalen: "tangen", tonys: "tangen", jafs: "tangen",
   jonathan: "tangen", bistro: "tangen", osolemio: "tangen",
+  "pio-pio": "hellvik", "viva-napoli": "hellvik",
   mamagreek: "fagerstrand", fagerstrand: "fagerstrand",
 };
 
