@@ -3,7 +3,7 @@
     "id": "signalen",
     "name": "Signalen Sjøbad",
     "shortName": "Signalen",
-    "cuisine": "Napolitansk pizza, pasta og kjøttretter",
+    "cuisine": "Napolitansk pizza",
     "address": "Tangenveien 3, Nesoddtangen",
     "phone": "400 29 533",
     "image": "/images/si-kort.webp",
@@ -761,78 +761,6 @@
                 "price": 0
               }
             ]
-          }
-        ]
-      },
-      {
-        "id": "pasta-og-kjottretter",
-        "name": "Pasta og kjøttretter",
-        "description": "",
-        "items": [
-          {
-            "id": "pappardelle-al-ragu",
-            "number": null,
-            "name": "Pappardelle al Ragù",
-            "description": "Pappardelle med langtidskokt ragù av oksehale.",
-            "allergens": [
-              "Hvete/gluten",
-              "Egg",
-              "Selleri"
-            ],
-            "variants": [
-              {
-                "id": "0",
-                "label": "",
-                "price": 275
-              }
-            ],
-            "image": "",
-            "tag": "",
-            "isNew": false,
-            "subheading": "",
-            "options": []
-          },
-          {
-            "id": "peposo-con-polenta",
-            "number": null,
-            "name": "Peposo con Polenta",
-            "description": "Toskansk langtidskokt oksekjøtt i rødvin og sort pepper, servert med parmesanpolenta.",
-            "allergens": [
-              "Melk"
-            ],
-            "variants": [
-              {
-                "id": "0",
-                "label": "",
-                "price": 325
-              }
-            ],
-            "image": "",
-            "tag": "",
-            "isNew": false,
-            "subheading": "",
-            "options": []
-          },
-          {
-            "id": "tagliata-di-manzo",
-            "number": null,
-            "name": "Tagliata di Manzo",
-            "description": "Skiver av grillet ytrefilet med ruccola, parmesan og rosmarinpoteter.",
-            "allergens": [
-              "Melk"
-            ],
-            "variants": [
-              {
-                "id": "0",
-                "label": "",
-                "price": 395
-              }
-            ],
-            "image": "",
-            "tag": "",
-            "isNew": false,
-            "subheading": "",
-            "options": []
           }
         ]
       },

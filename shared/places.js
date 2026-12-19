@@ -13,7 +13,7 @@ export const places = [
     seoName: "Signalen Nesodden",
     dish: "Pizza",
     intro:
-      "Bestill pizza fra Signalen Sjøbad på nett og få den kjørt hjem på Nesodden. Signalen ligger ved sjøen i Tangenveien 3 på Nesoddtangen og lager napolitansk pizza, pasta og kjøttretter. Takeaway-menyen har åtte pizzaer, tre pasta- og kjøttretter og drikke, og alle pizzaene kan lages glutenvennlige. Restauranten holder stengt på mandager. Levering koster 100 kr til Tangen og 100 kr til Hellvik, Varden og Bjørnemyr, og du betaler når maten kommer.",
+      "Bestill pizza fra Signalen Sjøbad på nett og få den kjørt hjem på Nesodden. Signalen ligger ved sjøen i Tangenveien 3 på Nesoddtangen og lager napolitansk pizza. På takeaway-menyen finner du åtte pizzaer og et utvalg drikke. Alle pizzaene kan lages glutenvennlige. Restauranten holder stengt på mandager. Levering koster 100 kr til Tangen og 100 kr til Hellvik, Varden og Bjørnemyr, og du betaler når maten kommer.",
     website: "https://www.signal1.no/",
     faq: [
       {
