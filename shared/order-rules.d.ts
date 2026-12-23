@@ -16,6 +16,7 @@ export function deliveryZone(
 export function osloTime(date?: Date): { day: number; minute: number };
 export function openingStatus(
   restaurant: {
+    id?: string;
     hours: ([number, number] | null)[] | null;
     holiday?: { from: string; until: string };
   },

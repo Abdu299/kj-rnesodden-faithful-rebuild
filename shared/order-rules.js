@@ -180,11 +180,28 @@ function osloDate(date) {
     day: "2-digit",
   }).format(date);
 }
+// Inclusive dates in Oslo. Regular weekly hours resume after the last day.
+const christmasClosures = new Map([
+  ["signalen", ["2026-12-23", "2026-12-29"]],
+  ["bistro", ["2026-12-24", "2026-12-25"]],
+  ["tonys", ["2026-12-24", "2026-12-26"]],
+  ["viva-napoli", ["2026-12-24", "2026-12-24"]],
+  ["osolemio", ["2026-12-24", "2026-12-26"]],
+  ["pio-pio", ["2026-12-24", "2026-12-24"]],
+  ["fagerstrand", ["2026-12-25", "2026-12-25"]],
+  ["jonathan", ["2026-12-24", "2026-12-26"]],
+]);
+
 export function openingStatus(restaurant, date = new Date()) {
+  const closure = christmasClosures.get(restaurant.id);
+  const localDate = closure || restaurant.holiday ? osloDate(date) : "";
+  if (closure && localDate >= closure[0] && localDate <= closure[1]) {
+    return { open: false, known: true, text: `Julestengt til og med ${closure[1].slice(-2)}. desember` };
+  }
   if (
     restaurant.holiday &&
-    osloDate(date) >= restaurant.holiday.from &&
-    osloDate(date) < restaurant.holiday.until
+    localDate >= restaurant.holiday.from &&
+    localDate < restaurant.holiday.until
   ) {
     const reopen = new Intl.DateTimeFormat("nb-NO", { day: "numeric", month: "long" }).format(
       new Date(`${restaurant.holiday.until}T12:00:00Z`),
@@ -202,6 +219,12 @@ export function openingStatus(restaurant, date = new Date()) {
     return { open: false, known: true, text: `Stengt · åpner ${formatTime(today[0])}` };
   for (let offset = 1; offset <= 7; offset++) {
     const next = restaurant.hours[(day + offset) % 7];
+    if (next && closure) {
+      const nextDate = new Date(localDate);
+      nextDate.setUTCDate(nextDate.getUTCDate() + offset);
+      const iso = nextDate.toISOString().slice(0, 10);
+      if (iso >= closure[0] && iso <= closure[1]) continue;
+    }
     if (next)
       return {
         open: false,
