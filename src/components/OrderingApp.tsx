@@ -24,7 +24,7 @@ import {
   type Receipt,
   type Restaurant,
 } from "../lib/catalog";
-import { dayNames, formatTime, openingStatus, zones, deliveryFeeForRestaurants } from "../../shared/order-rules.js";
+import { dayNames, formatTime, newYearsEveClosed, openingStatus, zones, deliveryFeeForRestaurants } from "../../shared/order-rules.js";
 import { optionGroupsFor, selectedOptions, type MenuOptionGroup } from "../../shared/menu-options.js";
 import { CartPanel, RequestForm, ReceiptPage } from "./Checkout";
 import { placeById } from "../../shared/places.js";
@@ -187,9 +187,13 @@ function Home({
             <div className="restaurant-card-body">
               <h3>Noe annet?</h3>
               <p>Kiwi, REMA, Coop, Joker, McDonald’s eller Burger King.</p>
-              <span className="other-helper">Skriv hva du vil ha, så ordner vi det.</span>
+              {newYearsEveClosed(now) ? (
+                <span className="opening-status is-closed">● Stengt på nyttårsaften</span>
+              ) : (
+                <span className="other-helper">Skriv hva du vil ha, så ordner vi det.</span>
+              )}
               <span className="card-cta">
-                Skriv hva du vil ha
+                {newYearsEveClosed(now) ? "Se informasjon" : "Skriv hva du vil ha"}
                 <ArrowRight size={16} />
               </span>
             </div>

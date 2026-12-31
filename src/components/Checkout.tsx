@@ -22,7 +22,7 @@ import {
   type Restaurant,
   restaurants,
 } from "../lib/catalog";
-import { dayNames, formatTime, openingStatus, deliveryFeeForRestaurants, deliveryFeeForPlace, pickupRestaurantIds, campaignGifts } from "../../shared/order-rules.js";
+import { dayNames, formatTime, newYearsEveClosed, openingStatus, deliveryFeeForRestaurants, deliveryFeeForPlace, pickupRestaurantIds, campaignGifts } from "../../shared/order-rules.js";
 
 export type Customer = { fullName: string; phone: string; note: string };
 export type CheckoutProps = {
@@ -269,7 +269,7 @@ export function CartPanel({
             <CustomerFields {...props} />
             {!status?.open && (
               <p className="field-error" role="status">
-                Restauranten er stengt. {status?.text}.
+                {holidayClosed ? "KjørNesodden er stengt på nyttårsaften." : `Restauranten er stengt. ${status?.text}.`}
               </p>
             )}
             <SubmitFoot
@@ -296,7 +296,8 @@ export function RequestForm({
   const [addressError, setAddressError] = useState("");
   const id = useId();
   const status = restaurant ? openingStatus(restaurant, now) : null;
-  const closed = !!restaurant?.hours && !status?.open;
+  const holidayClosed = newYearsEveClosed(now);
+  const closed = holidayClosed || (!!restaurant?.hours && !status?.open);
   const pickupIds = restaurant ? [restaurant.id] : pickupRestaurantIds(place, restaurants);
   const pickupAreaId = !pickupIds.length && /^kiwi tangen$/i.test(place.trim()) ? "tangen" : undefined;
   const deliveryFee = props.address ? deliveryFeeForPlace(place, restaurants, props.address.zone.id) : null;

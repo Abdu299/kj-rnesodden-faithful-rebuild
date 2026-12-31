@@ -14,6 +14,7 @@ export function deliveryZone(
   postalPlace?: string,
 ): { id: string; name: string; fee: number } | null;
 export function osloTime(date?: Date): { day: number; minute: number };
+export function newYearsEveClosed(date?: Date): boolean;
 export function openingStatus(
   restaurant: {
     id?: string;

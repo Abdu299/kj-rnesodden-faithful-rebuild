@@ -1,6 +1,6 @@
 import catalog from "./catalog.json" with { type: "json" };
 import { OrderError, verifyAddress, searchAddresses } from "./address-service.js";
-import { openingStatus, deliveryFeeForRestaurants, deliveryFeeForPlace, pickupRestaurantIds, campaignGifts } from "./order-rules.js";
+import { newYearsEveClosed, openingStatus, deliveryFeeForRestaurants, deliveryFeeForPlace, pickupRestaurantIds, campaignGifts } from "./order-rules.js";
 import { resolveTypedAddress } from "./address-match.js";
 
 import { optionGroupsFor, selectedOptions } from "./menu-options.js";
@@ -98,6 +98,8 @@ export function validateMenuOrder(body, address, now = new Date()) {
   };
 }
 function validateRequest(body, address, now, legacy = false) {
+  if (newYearsEveClosed(now))
+    throw new OrderError("KjørNesodden er stengt på nyttårsaften.", 409);
   const restaurant = body.restaurantId ? catalog.find((r) => r.id === body.restaurantId) : null;
   if (body.restaurantId && !restaurant) throw new OrderError("Ukjent restaurant.");
   const type = textField(body.type, "Type", 80);
@@ -292,7 +294,10 @@ export async function orderHandler(request, dependencies = {}) {
       const orderedRestaurants = (order.checkedRestaurantIds ?? [order.restaurantId])
         .map((id) => catalog.find((r) => r.id === id))
         .filter((restaurant) => restaurant?.hours);
-      if (orderedRestaurants.some((restaurant) => !openingStatus(restaurant, now()).open))
+      const dispatchTime = now();
+      if (newYearsEveClosed(dispatchTime))
+        throw new OrderError("KjørNesodden er stengt på nyttårsaften.", 409);
+      if (orderedRestaurants.some((restaurant) => !openingStatus(restaurant, dispatchTime).open))
         throw new OrderError("Restauranten stengte før bestillingen kunne sendes.", 409);
       let response;
       try {

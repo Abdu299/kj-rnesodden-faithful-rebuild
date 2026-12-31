@@ -180,6 +180,10 @@ function osloDate(date) {
     day: "2-digit",
   }).format(date);
 }
+// One-day closure for all KjørNesodden orders, in Oslo local time.
+export function newYearsEveClosed(date = new Date()) {
+  return osloDate(date) === "2026-12-31";
+}
 // Inclusive dates in Oslo. Regular weekly hours resume after the last day.
 const christmasClosures = new Map([
   ["signalen", ["2026-12-23", "2026-12-29"]],
@@ -193,6 +197,8 @@ const christmasClosures = new Map([
 ]);
 
 export function openingStatus(restaurant, date = new Date()) {
+  if (newYearsEveClosed(date))
+    return { open: false, known: true, text: "Stengt på nyttårsaften" };
   const closure = christmasClosures.get(restaurant.id);
   const localDate = closure || restaurant.holiday ? osloDate(date) : "";
   if (closure && localDate >= closure[0] && localDate <= closure[1]) {
@@ -219,11 +225,11 @@ export function openingStatus(restaurant, date = new Date()) {
     return { open: false, known: true, text: `Stengt · åpner ${formatTime(today[0])}` };
   for (let offset = 1; offset <= 7; offset++) {
     const next = restaurant.hours[(day + offset) % 7];
-    if (next && closure) {
-      const nextDate = new Date(localDate);
+    if (next) {
+      const nextDate = new Date(localDate || osloDate(date));
       nextDate.setUTCDate(nextDate.getUTCDate() + offset);
       const iso = nextDate.toISOString().slice(0, 10);
-      if (iso >= closure[0] && iso <= closure[1]) continue;
+      if (iso === "2026-12-31" || (closure && iso >= closure[0] && iso <= closure[1])) continue;
     }
     if (next)
       return {
