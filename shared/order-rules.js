@@ -197,7 +197,7 @@ const christmasClosures = new Map([
 ]);
 
 // One-day restaurant-specific closure, in Oslo local time.
-const newYearsDayClosures = new Set(["fagerstrand"]);
+const newYearsDayClosures = new Set(["fagerstrand", "tonys", "jonathan"]);
 function newYearsDayClosed(restaurantId, localDate) {
   return newYearsDayClosures.has(restaurantId) && localDate === "2027-01-01";
 }

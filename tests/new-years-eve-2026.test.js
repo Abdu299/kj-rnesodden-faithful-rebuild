@@ -16,7 +16,7 @@ test("New Year's Eve closes every restaurant and menu checkout for the entire Os
       assert.throws(() => validateMenuOrder({ restaurantId: restaurant.id }, {}, date), { status: 409 });
     }
     const hours = restaurant.hours[5];
-    assert.equal(openingStatus(restaurant, next).open, restaurant.id !== "fagerstrand" && !!hours && hours[0] <= 1020 && hours[1] > 1020);
+    assert.equal(openingStatus(restaurant, next).open, !["fagerstrand", "tonys", "jonathan"].includes(restaurant.id) && !!hours && hours[0] <= 1020 && hours[1] > 1020);
   }
   assert.equal(newYearsEveClosed(new Date(start.getTime() - 1)), false);
   assert.equal(newYearsEveClosed(new Date(end.getTime() + 1)), false);
@@ -62,4 +62,21 @@ test("Fagerstrand Grill is closed only on January 1 in Oslo", () => {
   assert.notEqual(openingStatus(grill, new Date("2027-01-01T23:00:00Z")).text, "Stengt i dag");
   assert.equal(openingStatus(grill, new Date("2027-01-02T10:00:00Z")).open, true);
   assert.match(openingStatus(grill, new Date("2026-12-30T22:30:00Z")).text, /lørdag/);
+});
+
+test("Both sushi restaurants are closed only on January 1 in Oslo", () => {
+  for (const id of ["tonys", "jonathan"]) {
+    const restaurant = catalog.find(r => r.id === id);
+    for (const date of [
+      new Date("2026-12-31T23:00:00Z"),
+      new Date("2027-01-01T16:00:00Z"),
+      new Date("2027-01-01T22:59:59.999Z"),
+    ]) {
+      assert.deepEqual(openingStatus(restaurant, date), { open: false, known: true, text: "Stengt i dag" });
+      assert.throws(() => validateMenuOrder({ restaurantId: id }, {}, date), { status: 409 });
+    }
+    assert.notEqual(openingStatus(restaurant, new Date("2027-01-01T23:00:00Z")).text, "Stengt i dag");
+    assert.equal(openingStatus(restaurant, new Date("2027-01-02T16:00:00Z")).open, true);
+    assert.match(openingStatus(restaurant, new Date("2026-12-30T22:30:00Z")).text, /lørdag/);
+  }
 });
