@@ -16,7 +16,7 @@ test("New Year's Eve closes every restaurant and menu checkout for the entire Os
       assert.throws(() => validateMenuOrder({ restaurantId: restaurant.id }, {}, date), { status: 409 });
     }
     const hours = restaurant.hours[5];
-    assert.equal(openingStatus(restaurant, next).open, !!hours && hours[0] <= 1020 && hours[1] > 1020);
+    assert.equal(openingStatus(restaurant, next).open, restaurant.id !== "fagerstrand" && !!hours && hours[0] <= 1020 && hours[1] > 1020);
   }
   assert.equal(newYearsEveClosed(new Date(start.getTime() - 1)), false);
   assert.equal(newYearsEveClosed(new Date(end.getTime() + 1)), false);
@@ -47,4 +47,19 @@ test("all free-text and legacy orders are rejected without sending to Telegram",
     assert.equal(response.status, 409);
     assert.match((await response.json()).error, /nyttårsaften/);
   }
+});
+
+test("Fagerstrand Grill is closed only on January 1 in Oslo", () => {
+  const grill = catalog.find(r => r.id === "fagerstrand");
+  for (const date of [
+    new Date("2026-12-31T23:00:00Z"),
+    new Date("2027-01-01T16:00:00Z"),
+    new Date("2027-01-01T22:59:59.999Z"),
+  ]) {
+    assert.deepEqual(openingStatus(grill, date), { open: false, known: true, text: "Stengt i dag" });
+    assert.throws(() => validateMenuOrder({ restaurantId: grill.id }, {}, date), { status: 409 });
+  }
+  assert.notEqual(openingStatus(grill, new Date("2027-01-01T23:00:00Z")).text, "Stengt i dag");
+  assert.equal(openingStatus(grill, new Date("2027-01-02T10:00:00Z")).open, true);
+  assert.match(openingStatus(grill, new Date("2026-12-30T22:30:00Z")).text, /lørdag/);
 });

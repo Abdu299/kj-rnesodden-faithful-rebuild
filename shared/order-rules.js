@@ -196,11 +196,19 @@ const christmasClosures = new Map([
   ["jonathan", ["2026-12-24", "2026-12-26"]],
 ]);
 
+// One-day restaurant-specific closure, in Oslo local time.
+const newYearsDayClosures = new Set(["fagerstrand"]);
+function newYearsDayClosed(restaurantId, localDate) {
+  return newYearsDayClosures.has(restaurantId) && localDate === "2027-01-01";
+}
+
 export function openingStatus(restaurant, date = new Date()) {
   if (newYearsEveClosed(date))
     return { open: false, known: true, text: "Stengt på nyttårsaften" };
   const closure = christmasClosures.get(restaurant.id);
-  const localDate = closure || restaurant.holiday ? osloDate(date) : "";
+  const localDate = osloDate(date);
+  if (newYearsDayClosed(restaurant.id, localDate))
+    return { open: false, known: true, text: "Stengt i dag" };
   if (closure && localDate >= closure[0] && localDate <= closure[1]) {
     return { open: false, known: true, text: `Julestengt til og med ${closure[1].slice(-2)}. desember` };
   }
@@ -229,7 +237,7 @@ export function openingStatus(restaurant, date = new Date()) {
       const nextDate = new Date(localDate || osloDate(date));
       nextDate.setUTCDate(nextDate.getUTCDate() + offset);
       const iso = nextDate.toISOString().slice(0, 10);
-      if (iso === "2026-12-31" || (closure && iso >= closure[0] && iso <= closure[1])) continue;
+      if (iso === "2026-12-31" || newYearsDayClosed(restaurant.id, iso) || (closure && iso >= closure[0] && iso <= closure[1])) continue;
     }
     if (next)
       return {
